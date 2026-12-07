@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- AfterShip Returns list view — dedicated column set for the
+         AfterShip menu (action_luumos_aftership_returns below). Bound via view_id on
+         the act_window, so the global stock.picking list view is untouched.
+         Column order:
+         Creation Date · Source Document · Reference · AfterShip Return ID ·
+         RMA Number · Customer · Odoo Transfer Status · AfterShip Return Status
+         (badge) · Initial Sync (return_created_at) · Last Sync. -->
+    <record id="luumos_aftership_return_picking_list_view" model="ir.ui.view">
+        <field name="name">luumos.aftership.return.picking.list</field>
+        <field name="model">stock.picking</field>
+        <field name="priority">9999</field>
+        <field name="arch" type="xml">
+            <list string="AfterShip Returns" default_order="create_date desc">
+                <field name="create_date" string="Creation Date"/>
+                <field name="origin" string="Source Document"/>
+                <field name="name" string="Reference"/>
+                <field name="luumos_aftership_return_id" string="AfterShip Return ID"/>
+                <field name="luumos_aftership_return_rma_number" string="RMA Number"/>
+                <field name="partner_id" string="Customer"/>
+                <field name="state" string="Status" widget="badge"
+                       decoration-info="state in ('draft', 'waiting', 'confirmed', 'assigned')"
+                       decoration-warning="state == 'partially_available'"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'cancel'"/>
+                <field name="luumos_aftership_return_status_display" string="Return Status" widget="badge"
+                       decoration-warning="luumos_aftership_return_status in ('submitted', 'received')"
+                       decoration-info="luumos_aftership_return_status in ('requested', 'approved')"
+                       decoration-success="luumos_aftership_return_status in ('done', 'refunded', 'closed', 'inspection_complete')"
+                       decoration-danger="luumos_aftership_return_status in ('rejected', 'refused', 'cancelled', 'withdrawn')"/>
+                <!-- One column for how the return resolves — refund
+                     values for a refund, replacement progress for an exchange;
+                     money wins (see _compute_luumos_aftership_refund_status). -->
+                <field name="luumos_aftership_refund_status" string="Resolution" widget="badge"
+                       decoration-warning="luumos_aftership_refund_status in ('pending', 'exchange_on_hold')"
+                       decoration-success="luumos_aftership_refund_status in ('refunded', 'exchange_shipped')"
+                       decoration-info="luumos_aftership_refund_status == 'exchange_to_build'"
+                       decoration-primary="luumos_aftership_refund_status == 'exchange_ready'"
+                       decoration-muted="luumos_aftership_refund_status == 'not_refundable'"/>
+                <!-- The customer's return carrier + tracking, so
+                     an arriving parcel can be matched from its label. Both are
+                     the standard picking fields, filled from AfterShip's
+                     `shipments[]`. Empty until the customer enters tracking in
+                     the returns portal. -->
+                <field name="carrier_id" string="Return Carrier" optional="show"/>
+                <field name="carrier_tracking_ref" string="Return Tracking" optional="show"/>
+                <field name="luumos_aftership_return_created_at" string="Initial Sync"/>
+                <field name="luumos_aftership_return_last_sync_date" string="Last Sync"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- The Approve + Refuse buttons on the return-picking form are defined in
+         views/stock_picking_views.xml (with the correct `invisible=` guard on
+         luumos_aftership_return_id + status). No form-view inheritance is needed here;
+         an unguarded button here would appear on every stock.picking form,
+         including outgoing deliveries. -->
+
+    <!-- Bind the custom list view via `view_id` (Many2one) instead of the
+         legacy `<field name="views" eval="[...]">` pseudo-field, which is a
+         no-op in Odoo 18 — Odoo silently ignores the whole eval block, writes
+         nothing to ir.actions.act_window.view, and falls back to the default
+         primary stock.picking list. No form view binding needed here: the
+         Approve button on the form comes from `luumos_aftership_return_picking_form_view`
+         which is an *inherited* view of `stock.view_picking_form` — it applies
+         globally to every stock.picking form regardless of action. -->
+    <record id="action_luumos_aftership_returns" model="ir.actions.act_window">
+        <field name="name">Returns</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[("luumos_aftership_return_id","!=",False)]</field>
+        <field name="view_id" ref="luumos_aftership_return_picking_list_view"/>
+        <field name="target">current</field>
+    </record>
+</odoo>

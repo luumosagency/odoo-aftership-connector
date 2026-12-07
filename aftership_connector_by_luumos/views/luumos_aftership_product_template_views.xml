@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="luumos_aftership_product_template_form_view_inherit" model="ir.ui.view">
+        <field name="name">product.template.form.aftership.inherit</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="aftership" string="AfterShip">
+                    <group string="Template Sync">
+                        <field name="luumos_aftership_template_id" readonly="1"/>
+                        <field name="luumos_aftership_initial_template_sync_date" readonly="1"/>
+                        <field name="luumos_aftership_last_template_sync_date" readonly="1"/>
+                    </group>
+                    <group string="Returns">
+                        <field name="luumos_aftership_return_group_tag"/>
+                        <field name="luumos_aftership_return_restocking_tag"/>
+                        <field name="luumos_aftership_qualified_for_return"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="luumos_aftership_product_template_list_view" model="ir.ui.view">
+        <field name="name">luumos.aftership.product.template.list</field>
+        <field name="model">product.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="luumos_aftership_template_id"/>
+                <field name="luumos_aftership_return_group_tag"/>
+                <field name="luumos_aftership_return_restocking_tag"/>
+                <field name="luumos_aftership_qualified_for_return"/>
+                <field name="luumos_aftership_initial_template_sync_date"/>
+                <field name="luumos_aftership_last_template_sync_date"/>
+            </list>
+        </field>
+    </record>
+  <record id="action_luumos_aftership_product_templates" model="ir.actions.act_window">
+        <field name="name">Templates</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[("luumos_aftership_template_id", "!=", False)]</field>
+        <field name="view_id" ref="aftership_connector_by_luumos.luumos_aftership_product_template_list_view"/>
+    </record>
+</odoo>

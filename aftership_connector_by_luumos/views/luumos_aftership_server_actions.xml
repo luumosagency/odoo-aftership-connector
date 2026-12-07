@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="action_luumos_aftership_fetch_status_server" model="ir.actions.server">
+        <field name="name">AfterShip: Fetch Status</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+records.action_luumos_aftership_fetch_status()
+        ]]></field>
+    </record>
+
+    <record id="action_luumos_aftership_sync_delivery_server" model="ir.actions.server">
+        <field name="name">AfterShip: Sync Delivery</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">form,list</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+action = records.action_luumos_aftership_sync_delivery()
+        ]]></field>
+    </record>
+
+    <record id="action_luumos_aftership_template_sync_server" model="ir.actions.server">
+        <field name="name">AfterShip: Template Sync</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">form,list</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+action = records.action_luumos_aftership_template_sync()
+        ]]></field>
+    </record>
+
+    <record id="action_luumos_aftership_variant_sync_server" model="ir.actions.server">
+        <field name="name">AfterShip: Variant Sync</field>
+        <field name="model_id" ref="product.model_product_product"/>
+        <field name="binding_model_id" ref="product.model_product_product"/>
+        <field name="binding_view_types">form,list</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+action = records.action_luumos_aftership_variant_sync()
+        ]]></field>
+    </record>
+
+    <record id="action_luumos_aftership_stock_sync_template_server" model="ir.actions.server">
+        <field name="name">AfterShip: Stock Sync</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">form,list</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+action = records.action_luumos_aftership_stock_sync()
+        ]]></field>
+    </record>
+
+    <record id="action_luumos_aftership_stock_sync_variant_server" model="ir.actions.server">
+        <field name="name">AfterShip: Stock Sync</field>
+        <field name="model_id" ref="product.model_product_product"/>
+        <field name="binding_model_id" ref="product.model_product_product"/>
+        <field name="binding_view_types">form,list</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+action = records.action_luumos_aftership_stock_sync()
+        ]]></field>
+    </record>
+
+    <record id="action_luumos_aftership_order_sync_server" model="ir.actions.server">
+        <field name="name">AfterShip: Queue Orders</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_view_types">form,list</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+action = records.action_luumos_aftership_order_sync()
+        ]]></field>
+    </record>
+
+    <!-- The manual counterpart to the return webhook. That webhook is one
+         hand-typed URL in the AfterShip admin that nothing in this module
+         re-registers, so whenever it goes stale (e.g. the database's hostname
+         changes) returns stop arriving silently and AfterShip never resends
+         them. This pulls them in on demand. -->
+    <record id="action_luumos_aftership_sync_return_server" model="ir.actions.server">
+        <field name="name">AfterShip: Sync Return</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_view_types">form,list</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+action = records.action_luumos_aftership_sync_return()
+        ]]></field>
+    </record>
+</odoo>

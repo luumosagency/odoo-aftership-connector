@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="action_luumos_aftership_settings_url" model="ir.actions.act_url">
+        <field name="name">AfterShip Settings</field>
+        <field name="url">/odoo/settings#luumos_aftership_connector</field>
+        <field name="target">self</field>
+    </record>
+
+    <record id="action_luumos_aftership_crons" model="ir.actions.act_window">
+        <field name="name">Scheduled Actions</field>
+        <field name="res_model">ir.cron</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('name', 'ilike', 'AfterShip')]</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <record id="action_luumos_aftership_logs" model="ir.actions.act_window">
+        <field name="name">AfterShip Logs</field>
+        <field name="res_model">luumos.aftership.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="views"
+               eval="[
+             (ref('aftership_connector_by_luumos.luumos_aftership_log_list_view'), 'list'),
+             (ref('aftership_connector_by_luumos.luumos_aftership_log_form_view'), 'form')
+           ]"/>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_luumos_aftership_root"
+              name="AfterShip"
+              action="action_luumos_aftership_synced_orders"
+              sequence="60"
+              web_icon="aftership_connector_by_luumos,static/description/icon.png"
+              groups="stock.group_stock_user"/>
+
+
+    <menuitem id="menu_luumos_aftership_orders"
+              name="Orders"
+              parent="menu_luumos_aftership_root"
+              action="action_luumos_aftership_synced_orders"
+              sequence="10"
+              groups="stock.group_stock_user"/>
+
+    <menuitem id="menu_luumos_aftership_products"
+              name="Products"
+              parent="menu_luumos_aftership_root"
+              sequence="20"
+              groups="stock.group_stock_user"/>
+
+    <menuitem id="menu_luumos_aftership_returns"
+              name="Returns"
+              parent="menu_luumos_aftership_root"
+              action="action_luumos_aftership_returns"
+              sequence="30"
+              groups="stock.group_stock_user"/>
+
+    <menuitem id="menu_luumos_aftership_queues"
+              name="Queues"
+              parent="menu_luumos_aftership_root"
+              sequence="40"
+              groups="stock.group_stock_user"/>
+
+    <menuitem id="menu_luumos_aftership_configuration"
+              name="Configuration"
+              parent="menu_luumos_aftership_root"
+              sequence="80"
+              groups="stock.group_stock_user"/>
+
+    <menuitem id="menu_luumos_aftership_config_instances"
+              name="Instances"
+              parent="menu_luumos_aftership_configuration"
+              action="action_luumos_aftership_connectors"
+              sequence="5"
+              groups="stock.group_stock_user"/>
+
+    <menuitem id="menu_luumos_aftership_config_crons"
+              name="Crons"
+              parent="menu_luumos_aftership_configuration"
+              action="action_luumos_aftership_crons"
+              sequence="10"
+              groups="stock.group_stock_user"/>
+
+    <menuitem id="menu_luumos_aftership_config_logs"
+              name="Logs"
+              parent="menu_luumos_aftership_configuration"
+              action="action_luumos_aftership_logs"
+              sequence="20"
+              groups="stock.group_stock_user"/>
+
+    <menuitem id="menu_luumos_aftership_config_execution_log"
+              name="Execution Log"
+              parent="menu_luumos_aftership_configuration"
+              action="luumos_aftership_execution_log_action"
+              sequence="25"
+              groups="stock.group_stock_user"/>
+
+    <menuitem id="menu_luumos_aftership_config_settings"
+              name="Settings"
+              parent="menu_luumos_aftership_configuration"
+              action="action_luumos_aftership_settings_url"
+              sequence="30"
+              groups="stock.group_stock_user"/>
+    <menuitem id="luumos_aftership_menu_product_queue"
+              name="Products"
+              parent="menu_luumos_aftership_queues"
+              action="luumos_aftership_product_queue_action"
+              sequence="10"/>
+    <menuitem id="luumos_aftership_menu_stock_queue"
+              name="Stock"
+              parent="menu_luumos_aftership_queues"
+              action="luumos_aftership_stock_queue_action"
+              sequence="20"/>
+    <menuitem id="menu_luumos_aftership_product_templates"
+              name="Templates"
+              parent="menu_luumos_aftership_products"
+              action="action_luumos_aftership_product_templates"
+              sequence="10"
+              groups="stock.group_stock_user"/>
+
+    <menuitem id="menu_luumos_aftership_product_variants"
+              name="Variants"
+              parent="menu_luumos_aftership_products"
+              action="action_luumos_aftership_product_variants"
+              sequence="20"
+              groups="stock.group_stock_user"/>
+    <menuitem id="luumos_aftership_menu_order_queue"
+              name="Orders"
+              parent="menu_luumos_aftership_queues"
+              action="luumos_aftership_order_queue_action"
+              sequence="5"
+              groups="stock.group_stock_user"/>
+    <menuitem id="luumos_aftership_menu_delivery_queue"
+              name="Deliveries"
+              parent="menu_luumos_aftership_queues"
+              action="luumos_aftership_delivery_queue_action"
+              sequence="30"/>
+    <menuitem id="luumos_aftership_menu_return_queue"
+              name="Returns"
+              parent="menu_luumos_aftership_queues"
+              action="luumos_aftership_return_queue_action"
+              sequence="40"/>
+    <menuitem id="luumos_aftership_menu_tracking_queue"
+              name="Tracking"
+              parent="menu_luumos_aftership_queues"
+              action="luumos_aftership_tracking_queue_action"
+              sequence="50"/>
+</odoo>

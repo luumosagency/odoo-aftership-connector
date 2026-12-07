@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- No "Variant Sync" / "Stock Sync" list-header buttons here: the
+         same actions are available on the Sales → Product Variants list via
+         the Actions dropdown, wired to the server actions in
+         luumos_aftership_server_actions.xml (action_luumos_aftership_variant_sync_server,
+         action_luumos_aftership_stock_sync_variant_server). -->
+    <record id="luumos_aftership_product_product_form_view_inherit" model="ir.ui.view">
+        <field name="name">product.product.form.aftership.inherit</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_normal_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="aftership" string="AfterShip">
+                    <group string="Variant Sync">
+                        <field name="luumos_aftership_variant_id" readonly="1"/>
+                        <field name="luumos_aftership_initial_variant_sync_date" readonly="1"/>
+                        <field name="luumos_aftership_last_variant_sync_date" readonly="1"/>
+                        <field name="luumos_aftership_variant_auto_sync"/>
+                    </group>
+                    <group string="Stock Sync">
+                        <field name="luumos_aftership_last_variant_stock_sync_date" readonly="1"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="luumos_aftership_product_variant_list_view" model="ir.ui.view">
+        <field name="name">luumos.aftership.product.variant.list</field>
+        <field name="model">product.product</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="luumos_aftership_variant_id"/>
+                <field name="display_name"/>
+                <field name="luumos_aftership_variant_auto_sync"/>
+                <field name="luumos_aftership_initial_variant_sync_date"/>
+                <field name="luumos_aftership_last_variant_sync_date"/>
+                <field name="luumos_aftership_last_variant_stock_sync_date"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_luumos_aftership_product_variants" model="ir.actions.act_window">
+        <field name="name">Variants</field>
+        <field name="res_model">product.product</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[("luumos_aftership_variant_id", "!=", False)]</field>
+        <field name="view_id" ref="aftership_connector_by_luumos.luumos_aftership_product_variant_list_view"/>
+    </record>
+</odoo>

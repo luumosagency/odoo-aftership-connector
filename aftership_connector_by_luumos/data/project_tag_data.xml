@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The tag every delivery-exception task carries, so customer care
+         can filter their task board down to them.
+         noupdate: renaming or recolouring the tag in the UI must survive an
+         upgrade. -->
+    <data noupdate="1">
+        <record id="tag_delivery_exception" model="project.tags">
+            <field name="name">deliveryexception</field>
+            <field name="color">1</field>
+        </record>
+    </data>
+</odoo>

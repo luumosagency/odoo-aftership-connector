@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="luumos_aftership_return_queue_view_list" model="ir.ui.view">
+        <field name="name">luumos.aftership.return.data.queue.view.list</field>
+        <field name="model">luumos.aftership.return.data.queue</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="create_date"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'failed'"/>
+                <field name="luumos_aftership_total_records"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="luumos_aftership_return_queue_view_search" model="ir.ui.view">
+        <field name="name">luumos.aftership.return.data.queue.view.search</field>
+        <field name="model">luumos.aftership.return.data.queue</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="state_failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="luumos_aftership_return_queue_view_form" model="ir.ui.view">
+        <field name="name">luumos.aftership.return.data.queue.view.form</field>
+        <field name="model">luumos.aftership.return.data.queue</field>
+        <field name="arch" type="xml">
+            <form string="Return Queue">
+                <header>
+                    <field name="state" widget="statusbar"/>
+                    <button name="action_process_queue_manually"
+                            type="object"
+                            string="Process Queue"
+                            class="luumos_aftership_button"
+                            invisible="state == 'done'"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name" readonly="1"/>
+                        <field name="create_date" readonly="1"/>
+                        <field name="state" widget="badge" readonly="1"
+                               decoration-info="state == 'draft'"
+                               decoration-success="state == 'done'"
+                               decoration-danger="state == 'failed'"/>
+                    </group>
+                    <group>
+                        <field name="note"/>
+                    </group>
+                    <notebook>
+                        <page string="Queue Lines">
+                            <field name="luumos_aftership_queue_line_ids">
+                                <list create="0" delete="0" readonly="1">
+                                    <field name="create_date"/>
+                                    <field name="luumos_aftership_picking_id"/>
+                                    <field name="luumos_aftership_action"/>
+                                    <!-- warning = will be retried,
+                                         danger = given up, needs a human. -->
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'draft'"
+                                           decoration-success="state == 'done'"
+                                           decoration-warning="state == 'failed'"
+                                           decoration-danger="state == 'failed_permanent'"/>
+                                    <field name="luumos_aftership_attempt_count" optional="show"/>
+                                </list>
+                                <form>
+                                    <header>
+                                        <!-- Give a failed or
+                                             permanently-failed line a fresh
+                                             attempt budget. -->
+                                        <button name="action_luumos_aftership_retry_line"
+                                                type="object"
+                                                string="Retry"
+                                                class="luumos_aftership_button"
+                                                invisible="state not in ['failed', 'failed_permanent']"/>
+                                    </header>
+                                    <sheet>
+                                        <group>
+                                            <field name="luumos_aftership_queue_id" readonly="1"/>
+                                            <field name="luumos_aftership_picking_id" readonly="1"/>
+                                            <field name="luumos_aftership_action" readonly="1"/>
+                                            <field name="reject_reason" readonly="1"/>
+                                            <field name="state" widget="badge" readonly="1"
+                               decoration-info="state == 'draft'"
+                               decoration-success="state == 'done'"
+                               decoration-warning="state == 'failed'"
+                               decoration-danger="state == 'failed_permanent'"/>
+                                            <field name="luumos_aftership_attempt_count" readonly="1"/>
+                                        </group>
+                                        <group>
+                                            <field name="note"/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="luumos_aftership_return_queue_action" model="ir.actions.act_window">
+        <field name="name">Return Queue</field>
+        <field name="res_model">luumos.aftership.return.data.queue</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

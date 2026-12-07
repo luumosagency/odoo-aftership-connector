@@ -1,0 +1,15 @@
+.luumos_aftership_button {
+    @extend .btn;
+    @extend .btn-secondary;
+
+    background-color: #ff7a00 !important;
+    border-color: #ff7a00 !important;
+    color: #ffffff !important;
+}
+
+.luumos_aftership_button:hover,
+.luumos_aftership_button:focus {
+    background-color: #e66f00 !important;
+    border-color: #e66f00 !important;
+    color: #ffffff !important;
+}

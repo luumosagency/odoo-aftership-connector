@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="luumos_aftership_connector_form_view_shopify" model="ir.ui.view">
+        <field name="name">luumos.aftership.connector.form.shopify</field>
+        <field name="model">luumos.aftership.connector</field>
+        <field name="inherit_id" ref="aftership_connector_by_luumos.luumos_aftership_connector_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='luumos_aftership_return_reason_ids']/list/field[@name='name']" position="after">
+                <field name="luumos_shopify_return_reason" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

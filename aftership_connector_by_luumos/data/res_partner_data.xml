@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Author of the AfterShip status notes on the transfer and order
+             chatter. Archived, like OdooBot: it signs notes and never
+             shows up as a contact to pick. -->
+        <record id="res_partner_aftership" model="res.partner">
+            <field name="name">AfterShip</field>
+            <field name="active" eval="False"/>
+            <field name="image_1920" type="base64" file="aftership_connector_by_luumos/static/description/icon.png"/>
+        </record>
+    </data>
+</odoo>

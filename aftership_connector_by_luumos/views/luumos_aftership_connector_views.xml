@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="luumos_aftership_connector_list_view" model="ir.ui.view">
+        <field name="name">luumos.aftership.connector.list</field>
+        <field name="model">luumos.aftership.connector</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="luumos_aftership_pricelist_id"/>
+                <field name="store_id"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="luumos_aftership_connector_form_view" model="ir.ui.view">
+        <field name="name">luumos.aftership.connector.form</field>
+        <field name="model">luumos.aftership.connector</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_create_store"
+                            type="object"
+                            string="Create Store"
+                            class="luumos_aftership_button"
+                            invisible="store_id"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="company_id"/>
+                        <field name="store_id" readonly="1"/>
+                        <field name="active"/>
+                    </group>
+                    <notebook>
+                        <page string="Orders">
+                            <group>
+                                <field name="luumos_aftership_order_prefix_filter"
+                                       placeholder="e.g. WEB-,B2C-"
+                                       help="Comma-separated prefixes. Leave empty to sync all orders."/>
+                            </group>
+                        </page>
+                        <page string="Products">
+                            <group>
+                                <field name="luumos_aftership_price_source"/>
+                                <field name="luumos_aftership_pricelist_id" invisible="luumos_aftership_price_source != 'pricelist'"/>
+                                <field name="luumos_aftership_initial_product_sync_date" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Stock">
+                            <group>
+                                <field name="luumos_aftership_stock_location_id"/>
+                                <field name="luumos_aftership_stock_threshold"/>
+                                <field name="luumos_aftership_stock_threshold_logic"/>
+                            </group>
+                        </page>
+                        <page string="Returns">
+                            <group string="Exchanges">
+                                <field name="luumos_aftership_exchange_release_mode"/>
+                                <field name="luumos_aftership_exchange_price_source"/>
+                                <field name="luumos_aftership_discount_product_id"/>
+                            </group>
+                            <group string="Returns in Odoo">
+                                <field name="luumos_aftership_allow_odoo_only_returns"/>
+                            </group>
+                            <group string="Fees">
+                                <field name="luumos_aftership_return_fee_product_id"/>
+                            </group>
+                            <group string="Return Rules">
+                                <field name="luumos_aftership_return_rule_ids" nolabel="1">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="luumos_aftership_country_scope"/>
+                                        <field name="luumos_aftership_country_ids"
+                                               widget="many2many_tags"
+                                               invisible="luumos_aftership_country_scope != 'specific'"/>
+                                        <field name="luumos_aftership_picking_type_id"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group string="Return Reasons">
+                                <field name="luumos_aftership_return_reason_ids" nolabel="1">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="name"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="luumos_aftership_connector_search_view" model="ir.ui.view">
+        <field name="name">luumos.aftership.connector.search</field>
+        <field name="model">luumos.aftership.connector</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="luumos_aftership_pricelist_id"/>
+                <field name="store_id"/>
+                <field name="active"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_luumos_aftership_connectors" model="ir.actions.act_window">
+        <field name="name">AfterShip Instances</field>
+        <field name="res_model">luumos.aftership.connector</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

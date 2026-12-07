@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="delivery_carrier_form_luumos_aftership_tab" model="ir.ui.view">
+        <field name="name">delivery.carrier.form.aftership.tab</field>
+        <field name="model">delivery.carrier</field>
+        <field name="inherit_id" ref="delivery.view_delivery_carrier_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Add a new tab to the notebook -->
+            <xpath expr="//notebook" position="inside">
+                <page string="AfterShip" name="luumos_aftership_tab">
+                    <group>
+                        <field name="luumos_aftership_slug" placeholder="e.g. dhl, ups, fedex"/>
+                        <field name="luumos_aftership_no_tracking_number"/>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

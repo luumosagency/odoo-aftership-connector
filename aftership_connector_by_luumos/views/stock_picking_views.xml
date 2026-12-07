@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherited Form View -->
+    <record id="view_picking_form" model="ir.ui.view">
+        <field name="name">stock.picking.view.form.inherit.aftership.tracking.connector</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Approve Return button in header -->
+            <xpath expr="//header" position="inside">
+                <button name="action_luumos_aftership_approve_return"
+                        type="object"
+                        string="Approve"
+                        class="luumos_aftership_button"
+                        invisible="not luumos_aftership_return_id or luumos_aftership_return_status not in ('requested', 'submitted')"/>
+                <button name="action_luumos_aftership_refuse_return"
+                        type="object"
+                        string="Refuse"
+                        class="btn-danger"
+                        invisible="not luumos_aftership_return_id or luumos_aftership_return_status not in ('requested', 'submitted')"/>
+                <!-- Manual override for a held exchange delivery. -->
+                <button name="action_luumos_aftership_release_exchange"
+                        type="object"
+                        string="Release Exchange"
+                        class="luumos_aftership_button"
+                        confirm="Release this replacement delivery before the returned item is back?"
+                        invisible="not luumos_aftership_exchange_on_hold"/>
+            </xpath>
+
+            <!-- An exchange delivery looks like any other pick in
+                 the outgoing queue, so say plainly that it must not ship yet. -->
+            <xpath expr="//sheet/*[1]" position="before">
+                <widget name="web_ribbon"
+                        title="Exchange On Hold"
+                        bg_color="text-bg-warning"
+                        invisible="not luumos_aftership_exchange_on_hold"/>
+            </xpath>
+
+            <!-- AfterShip tab in notebook -->
+            <xpath expr="//notebook" position="inside">
+                <page string="AfterShip" name="luumos_aftership_page">
+                    <group>
+                        <group string="AfterShip Tracking">
+                            <field name="luumos_aftership_created" readonly="1"/>
+                            <field name="luumos_aftership_tracking_id" readonly="1"/>
+                            <field name="luumos_aftership_last_error" readonly="1"/>
+                            <field name="luumos_aftership_last_update_date" readonly="1"/>
+                            <field name="luumos_aftership_arrival_date" readonly="1"/>
+
+                            <field name="luumos_aftership_status_badge_key"
+                                   widget="badge"
+                                   decoration-info="luumos_aftership_status_badge_key == 'InfoReceived'"
+                                   decoration-primary="luumos_aftership_status_badge_key == 'InTransit'"
+                                   decoration-warning="luumos_aftership_status_badge_key == 'OutForDelivery'"
+                                   decoration-danger="luumos_aftership_status_badge_key in ('AttemptFail','Exception','Expired')"
+                                   decoration-success="luumos_aftership_status_badge_key in ('Delivered','AvailableForPickup')"
+                                   decoration-muted="luumos_aftership_status_badge_key == 'Pending'"/>
+
+                            <field name="luumos_aftership_last_status_label"/>
+
+                            <!-- The Customer Care task opened for the
+                                 last delivery exception, so the handler is one
+                                 click away from the transfer. -->
+                            <field name="luumos_aftership_exception_task_id" readonly="1"
+                                   invisible="not luumos_aftership_exception_task_id"/>
+                        </group>
+                        <group string="AfterShip Fulfillment">
+                            <field name="luumos_aftership_fulfillment_id" readonly="1"/>
+                            <field name="luumos_aftership_fulfillment_status" readonly="1"/>
+                        </group>
+                        <group string="AfterShip Return">
+                            <field name="luumos_aftership_return_id" readonly="1"/>
+                            <field name="luumos_aftership_return_status" readonly="1"/>
+                            <field name="luumos_aftership_refund_status" readonly="1" widget="badge"
+                                   decoration-warning="luumos_aftership_refund_status in ('pending', 'exchange_on_hold')"
+                                   decoration-success="luumos_aftership_refund_status in ('refunded', 'exchange_shipped')"
+                                   decoration-info="luumos_aftership_refund_status == 'exchange_to_build'"
+                                   decoration-primary="luumos_aftership_refund_status == 'exchange_ready'"
+                                   decoration-muted="luumos_aftership_refund_status == 'not_refundable'"/>
+                            <field name="luumos_aftership_return_rma_number" readonly="1"/>
+                            <field name="luumos_aftership_return_created_at" readonly="1"/>
+                            <field name="luumos_aftership_return_country" readonly="1"/>
+                            <field name="luumos_aftership_return_order_ref" readonly="1"/>
+                            <field name="luumos_aftership_return_instance_id" readonly="1"/>
+                            <field name="luumos_aftership_is_exchange" readonly="1"/>
+                            <field name="luumos_aftership_exchange_delivery_ids"
+                                   widget="many2many_tags"
+                                   readonly="1"
+                                   invisible="not luumos_aftership_exchange_delivery_ids"/>
+                            <field name="luumos_aftership_exchange_for_return_id"
+                                   readonly="1"
+                                   invisible="not luumos_aftership_exchange_for_return_id"/>
+                            <field name="luumos_aftership_exchange_on_hold"
+                                   readonly="1"
+                                   invisible="not luumos_aftership_exchange_for_return_id"/>
+                            <field name="luumos_aftership_return_payload" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- luumos_aftership_return_picking_list_view + action_luumos_aftership_returns live in
+         views/luumos_aftership_return_views.xml. They are intentionally not redefined
+         here: a duplicate definition in a second file silently overrides
+         edits made to the other one. -->
+    <record id="stock_picking_list_luumos_aftership_status" model="ir.ui.view">
+        <field name="name">stock.picking.list.aftership.status</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+
+            <!-- Odoo 18 uses <list>, not <tree> -->
+            <xpath expr="//list//field[@name='state']" position="after">
+                <field name="picking_type_code" column_invisible="1"/>
+                <field name="luumos_aftership_status_badge_key"
+                       string="Tracking Status"
+                       widget="badge"
+                       invisible="picking_type_code != 'outgoing'"
+                       optional="show"
+                       decoration-success="luumos_aftership_status_badge_key == 'Delivered'"
+                       decoration-info="luumos_aftership_status_badge_key in ('InfoReceived','InTransit')"
+                       decoration-warning="luumos_aftership_status_badge_key in ('OutForDelivery','AvailableForPickup')"
+                       decoration-danger="luumos_aftership_status_badge_key in ('Exception','Expired','AttemptFail','Pending')"/>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

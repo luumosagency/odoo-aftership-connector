@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_aftership" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.aftership</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="10"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//form" position="inside">
+                <app name="luumos_aftership_connector"
+                     string="AfterShip"
+                     data-string="AfterShip"
+                     logo="/aftership_connector_by_luumos/static/description/icon.png">
+
+                    <block title="AfterShip API" id="luumos_aftership_connector">
+                        <setting string="API Key" help="Your AfterShip Tracking API key.">
+                            <field name="luumos_aftership_api_key" password="1"/>
+                        </setting>
+
+                        <setting string="Commerce API Base URL"
+                                 help="Base URL for the AfterShip Commerce API used for orders, fulfillments and stock.">
+                            <field name="luumos_aftership_commerce_api_base" placeholder="https://api.aftership.com/commerce/2025-07"/>
+                        </setting>
+
+                        <setting string="Returns API Base URL"
+                                 help="Base URL for the AfterShip Returns API.">
+                            <field name="luumos_aftership_returns_api_base" placeholder="https://api.aftership.com/returns/2026-01"/>
+                        </setting>
+                    </block>
+
+                    <block title="AfterShip Tracking" id="luumos_aftership_tracking">
+                        <setting string="Tracking API Base URL"
+                                 help="Base URL for the AfterShip Tracking API (leave default unless you use a proxy).">
+                            <field name="luumos_aftership_api_base" placeholder="https://api.aftership.com/tracking/2025-07"/>
+                        </setting>
+
+                        <setting string="Auto Sync Tracking"
+                                 help="Automatically queue tracking creation when a delivery is validated.">
+                            <field name="luumos_aftership_auto_sync_tracking"/>
+                        </setting>
+
+                        <setting string="Tracking Operation Types"
+                                 help="Only outgoing operations of these types will be POSTed to AfterShip. Leave empty to allow all outgoing operations.">
+                            <field name="luumos_aftership_outgoing_picking_type_ids" widget="many2many_tags"/>
+                        </setting>
+                    </block>
+
+                    <block title="AfterShip Delivery Exceptions" id="luumos_aftership_delivery_exceptions">
+                        <setting string="Delivery Exception Project"
+                                 help="Project in which a task is opened when AfterShip reports a delivery exception (address problem, refused, damaged, …). Leave empty to post the checkpoint in the delivery chatter only and open no task.">
+                            <field name="luumos_aftership_exception_project_id"/>
+                        </setting>
+                        <setting string="Delivery Exception Stage"
+                                 help="Stage the new task lands in. Leave empty to use the project's first unfolded stage.">
+                            <field name="luumos_aftership_exception_stage_id"
+                                   domain="[('project_ids', '=', luumos_aftership_exception_project_id)]"
+                                   readonly="not luumos_aftership_exception_project_id"/>
+                        </setting>
+                        <setting string="Delivery Exception Assignees"
+                                 help="Users assigned to every delivery-exception task.">
+                            <field name="luumos_aftership_exception_user_ids" widget="many2many_tags"/>
+                        </setting>
+                    </block>
+
+                    <block title="AfterShip Returns" id="luumos_aftership_returns">
+                        <setting string="Notify Customer (Returns)"
+                                 help="When enabled, AfterShip sends customer-facing emails on return approve / refuse / receive. Disable to prevent double-messaging when notifications come from another system. Default: disabled.">
+                            <field name="luumos_aftership_returns_notify_customer"/>
+                        </setting>
+                        <setting string="Auto-Approve Submitted Returns"
+                                 help="When enabled, returns submitted via the AfterShip portal are approved automatically (async via the return queue, within a minute of the webhook). Default: disabled — returns wait for a manual Approve.">
+                            <field name="luumos_aftership_returns_auto_approve"/>
+                        </setting>
+                    </block>
+
+                    <block title="AfterShip Webhook">
+                        <setting string="Webhook Secret"
+                                 help="Required. Validates the AfterShip signature header (aftership-hmac-sha256). Tracking webhooks are refused until it is set.">
+                            <field name="luumos_aftership_webhook_secret" password="1"/>
+                        </setting>
+                        <setting string="Returns Webhook Secret"
+                                 help="Required for the returns webhook. Validates the AfterShip Returns signature header (as-signature-hmac-sha256). Returns webhooks are refused until it is set.">
+                            <field name="luumos_aftership_returns_submitted_webhook_secret" password="1"/>
+                        </setting>
+                    </block>
+
+                    <block title="AfterShip Alerts">
+                        <setting string="Email Alert Recipients"
+                                 help="Users who will receive an email when an AfterShip log entry is created.">
+                            <field name="luumos_aftership_alert_user_ids" widget="many2many_tags"/>
+                        </setting>
+                        <setting string="Discuss Alert Recipients"
+                                 help="Users who will be subscribed to the AfterShip Watcher channel and notified via Discuss when a log entry is created.">
+                            <field name="luumos_aftership_discuss_alert_user_ids" widget="many2many_tags"/>
+                        </setting>
+                    </block>
+
+                    <block title="AfterShip Sync Activation">
+                        <setting string="Auto Sync Orders"
+                                 help="Automatically queue order sync when a sale order is confirmed.">
+                            <field name="luumos_aftership_auto_sync_orders"/>
+                        </setting>
+                        <setting string="Auto Sync Deliveries"
+                                 help="Automatically queue delivery sync when a picking is confirmed, reserved, or validated.">
+                            <field name="luumos_aftership_auto_sync_deliveries"/>
+                        </setting>
+                        <setting string="Auto Sync Stock"
+                                 help="Automatically queue stock sync when inventory quantities change.">
+                            <field name="luumos_aftership_auto_sync_stock"/>
+                        </setting>
+                        <setting string="Auto Sync Returns"
+                                 help="Automatically queue return sync when a return picking is validated.">
+                            <field name="luumos_aftership_auto_sync_returns"/>
+                        </setting>
+                        <setting string="Skip Orders Without Email"
+                                 help="When enabled, orders with no customer email are skipped during AfterShip order sync (queue line marked done, not failed) instead of raising an error. Enabled by default.">
+                            <field name="luumos_aftership_skip_missing_email"/>
+                        </setting>
+                    </block>
+
+                    <block title="AfterShip Auto Delete Configuration">
+                        <setting string="Auto Delete Queue"
+                                 help="If enabled, done queues will be auto deleted based on the number of days given.">
+                            <field name="is_luumos_aftership_queue_delete"/>
+                            <div class="content-group" invisible="not is_luumos_aftership_queue_delete">
+                                <div class="row mt16">
+                                    <label for="luumos_aftership_product_queue_dlt" class="col-lg-6 o_light_label"/>
+                                    <field name="luumos_aftership_product_queue_dlt"/>
+                                </div>
+                                <div class="row mt16">
+                                    <label for="luumos_aftership_stock_queue_dlt" class="col-lg-6 o_light_label"/>
+                                    <field name="luumos_aftership_stock_queue_dlt"/>
+                                </div>
+                                <div class="row mt16">
+                                    <label for="luumos_aftership_order_queue_dlt" class="col-lg-6 o_light_label"/>
+                                    <field name="luumos_aftership_order_queue_dlt"/>
+                                </div>
+                                <div class="row mt16">
+                                    <label for="luumos_aftership_delivery_queue_dlt" class="col-lg-6 o_light_label"/>
+                                    <field name="luumos_aftership_delivery_queue_dlt"/>
+                                </div>
+                                <div class="row mt16">
+                                    <label for="luumos_aftership_return_queue_dlt" class="col-lg-6 o_light_label"/>
+                                    <field name="luumos_aftership_return_queue_dlt"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Auto Delete Logs"
+                                 help="If enabled, logs will be auto deleted based on the number of days given.">
+                            <field name="is_luumos_aftership_logs_delete"/>
+                            <div class="content-group" invisible="not is_luumos_aftership_logs_delete">
+                                <div class="row mt16">
+                                    <label for="luumos_aftership_logs_dlt" class="col-lg-6 o_light_label"/>
+                                    <field name="luumos_aftership_logs_dlt"/>
+                                </div>
+                                <div class="row mt16">
+                                    <label for="luumos_aftership_execution_log_dlt" class="col-lg-6 o_light_label"/>
+                                    <field name="luumos_aftership_execution_log_dlt"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+
+                </app>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

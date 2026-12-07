@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="luumos_aftership_synced_orders_list_view" model="ir.ui.view">
+        <field name="name">luumos.aftership.synced.orders.list</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date_order"/>
+                <field name="name"/>
+                <field name="luumos_aftership_order_id"/>
+                <field name="partner_id"/>
+                <field name="delivery_status" widget="badge"
+                       decoration-info="delivery_status in ('pending', 'started')"
+                       decoration-warning="delivery_status == 'partial'"
+                       decoration-success="delivery_status == 'full'"/>
+                <field name="luumos_aftership_initial_order_sync_date"/>
+                <field name="luumos_aftership_last_order_sync_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_luumos_aftership_synced_orders" model="ir.actions.act_window">
+        <field name="name">Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[("luumos_aftership_order_id", "!=", False)]</field>
+        <field name="view_id" ref="aftership_connector_by_luumos.luumos_aftership_synced_orders_list_view"/>
+    </record>
+
+    <record id="luumos_aftership_sale_order_form_view_inherit" model="ir.ui.view">
+        <field name="name">sale.order.form.aftership.inherit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <!-- Applied after the other header extensions so Create Return is
+             the LAST button in the row. -->
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="has_pickingless_delivery" invisible="1"/>
+                <!-- Also offer the return wizard on POS /
+                     pre-fulfilled orders that have pickingless done moves
+                     instead of a delivery order (never synced to AfterShip). -->
+                <button name="action_luumos_aftership_create_return"
+                        type="object"
+                        string="Create Return"
+                        class="luumos_aftership_button"
+                        invisible="(not luumos_aftership_order_id and not has_pickingless_delivery) or state not in ('sale', 'done')"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page name="aftership" string="AfterShip">
+                    <group string="Order Sync">
+                        <field name="luumos_aftership_order_id" readonly="1"/>
+                        <field name="luumos_aftership_initial_order_sync_date" readonly="1"/>
+                        <field name="luumos_aftership_last_order_sync_date" readonly="1"/>
+                    </group>
+                </page>
+            </xpath>
+
+            <!-- Add Returned column on the order-line list inside the SO form,
+                 between Delivered and Invoiced. Visible by default. -->
+            <xpath expr="//field[@name='order_line']//list//field[@name='qty_invoiced']" position="before">
+                <field name="qty_returned" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

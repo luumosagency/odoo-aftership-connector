@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ir_cron_luumos_aftership_process_product_queue" model="ir.cron">
+        <field name="name">AfterShip: Process Product Queue</field>
+        <field name="model_id" ref="aftership_connector_by_luumos.model_luumos_aftership_product_data_queue_line"/>
+        <field name="state">code</field>
+        <field name="code">model._process_luumos_aftership_product_queue_lines()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_luumos_aftership_process_stock_queue" model="ir.cron">
+        <field name="name">AfterShip: Process Stock Queue</field>
+        <field name="model_id" ref="aftership_connector_by_luumos.model_luumos_aftership_stock_data_queue_line"/>
+        <field name="state">code</field>
+        <field name="code">model._process_luumos_aftership_stock_queue_lines()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_luumos_aftership_process_delivery_queue" model="ir.cron">
+        <field name="name">AfterShip: Process Delivery Queue</field>
+        <field name="model_id" ref="aftership_connector_by_luumos.model_luumos_aftership_delivery_data_queue_line"/>
+        <field name="state">code</field>
+        <field name="code">model._process_luumos_aftership_delivery_queue_lines()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_luumos_aftership_process_order_queue" model="ir.cron">
+        <field name="name">AfterShip: Process Order Queue</field>
+        <field name="model_id" ref="aftership_connector_by_luumos.model_luumos_aftership_order_data_queue_line"/>
+        <field name="state">code</field>
+        <field name="code">model._process_luumos_aftership_order_queue_lines()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_luumos_aftership_process_return_queue" model="ir.cron">
+        <field name="name">AfterShip: Process Return Queue</field>
+        <field name="model_id" ref="aftership_connector_by_luumos.model_luumos_aftership_return_data_queue_line"/>
+        <field name="state">code</field>
+        <field name="code">model._process_luumos_aftership_return_queue_lines()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_luumos_aftership_process_tracking_queue" model="ir.cron">
+        <field name="name">AfterShip: Process Tracking Queue</field>
+        <field name="model_id" ref="aftership_connector_by_luumos.model_luumos_aftership_tracking_data_queue_line"/>
+        <field name="state">code</field>
+        <field name="code">model._process_luumos_aftership_tracking_queue_lines()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Notices a queue cron that is enabled but has stopped
+         advancing. Runs on its own schedule AND is piggy-backed by the queue
+         crons themselves (see _luumos_aftership_watchdog_tick), because a watchdog
+         with a single cron of its own can freeze exactly like the thing it
+         watches. -->
+    <record id="ir_cron_luumos_aftership_cron_watchdog" model="ir.cron">
+        <field name="name">AfterShip: Queue Cron Watchdog</field>
+        <field name="model_id" ref="aftership_connector_by_luumos.model_luumos_aftership_connector"/>
+        <field name="state">code</field>
+        <field name="code">model._luumos_aftership_check_queue_cron_health()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+        <field name="priority">5</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_luumos_aftership_auto_dlt_queue_logs" model="ir.cron">
+        <field name="name">AfterShip: Auto Delete Queues and Logs</field>
+        <field name="model_id" ref="aftership_connector_by_luumos.model_luumos_aftership_connector"/>
+        <field name="state">code</field>
+        <field name="code">model.auto_dlt_queues_logs()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">hours</field>
+        <field name="priority">5</field>
+        <field name="active" eval="False"/>
+    </record>
+
+    <!-- The safety net under the return webhook. That webhook is a single
+         URL typed by hand into the AfterShip admin; nothing in this module
+         registers or refreshes it, AfterShip does not resend once it goes
+         stale, and the failure is silent on both sides — for example when a
+         test database's hostname changes. This re-reads the last 7 days and
+         imports anything missing.
+
+         Ships INACTIVE, and in its own noupdate block so that enabling it on
+         a database is not undone by the next module upgrade (every other cron
+         in this file is rewritten on each upgrade). -->
+    <data noupdate="1">
+        <record id="ir_cron_luumos_aftership_import_returns" model="ir.cron">
+            <field name="name">AfterShip: Import Missed Returns</field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="state">code</field>
+            <field name="code">model._luumos_aftership_cron_import_returns()</field>
+            <field name="interval_number">6</field>
+            <field name="interval_type">hours</field>
+            <field name="priority">5</field>
+            <field name="active" eval="False"/>
+        </record>
+    </data>
+
+    <!-- Must stay after the cron records: on a neutralized (non-production) copy this
+         switches them off again after a module update re-enabled them. -->
+    <function model="luumos.aftership.connector" name="_neutralized_crons_off"/>
+</odoo>

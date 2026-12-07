@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="luumos_aftership_log_list_view" model="ir.ui.view">
+        <field name="name">luumos.aftership.log.list</field>
+        <field name="model">luumos.aftership.log</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="create_date"/>
+                <field name="level"/>
+                <field name="operation"/>
+                <field name="picking_id"/>
+                <field name="tracking_number"/>
+                <field name="luumos_aftership_product_sku"/>
+                <field name="status_code"/>
+                <field name="message"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="luumos_aftership_log_form_view" model="ir.ui.view">
+        <field name="name">luumos.aftership.log.form</field>
+        <field name="model">luumos.aftership.log</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="level"/>
+                        <field name="operation"/>
+                        <field name="picking_id"/>
+                        <field name="tracking_number"/>
+                        <field name="luumos_aftership_product_sku"/>
+                        <field name="carrier_slug"/>
+                    </group>
+                    <group>
+                        <field name="http_method"/>
+                        <field name="url"/>
+                        <field name="status_code"/>
+                    </group>
+                    <notebook>
+                        <page string="Message">
+                            <field name="message"/>
+                        </page>
+                        <page string="Request">
+                            <field name="request_payload"/>
+                        </page>
+                        <page string="Response">
+                            <field name="response_body"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

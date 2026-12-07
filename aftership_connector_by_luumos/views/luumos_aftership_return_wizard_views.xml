@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="luumos_aftership_return_wizard_view_form" model="ir.ui.view">
+        <field name="name">luumos.aftership.return.wizard.form</field>
+        <field name="model">luumos.aftership.return.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Return">
+                <sheet>
+                    <field name="is_exchange" invisible="1"/>
+                    <div class="alert alert-info mb-2" role="alert" invisible="not is_exchange">
+                        <b>Exchange.</b> The return and the replacement delivery are created in Odoo only.
+                        No AfterShip RMA is filed, so the customer receives no AfterShip emails —
+                        send the return instructions yourself. The credit note and the exchange
+                        invoice offset each other; nothing is refunded.
+                    </div>
+                    <group invisible="not is_exchange">
+                        <field name="exchange_release_mode"/>
+                    </group>
+                    <field name="line_ids" nolabel="1">
+                        <list editable="bottom" create="0" delete="0">
+                            <field name="sale_order_line_id" column_invisible="1"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="product_id" readonly="1" optional="hide"/>
+                            <field name="qty_ordered" readonly="1" optional="hide"/>
+                            <field name="qty_delivered" readonly="1" optional="hide"/>
+                            <field name="qty_returned" readonly="1" optional="hide"/>
+                            <field name="qty_to_return"/>
+                            <field name="return_reason_id" required="qty_to_return > 0"/>
+                            <field name="return_group_tag" readonly="1" optional="show"/>
+                            <field name="exchange_tmpl_id"
+                                   readonly="not return_group_tag"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   domain="[('luumos_aftership_return_group_tag', '=', return_group_tag), ('sale_ok', '=', True)]"/>
+                            <field name="exchange_product_id"
+                                   readonly="not exchange_tmpl_id"
+                                   required="exchange_tmpl_id"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   domain="[('product_tmpl_id', '=', exchange_tmpl_id), ('id', '!=', product_id)]"/>
+                            <field name="exchange_attribute_value_ids" readonly="1"
+                                   widget="many2many_tags" options="{'color_field': 'color'}"/>
+                            <field name="exchange_free_qty" readonly="1" optional="show"
+                                   decoration-danger="exchange_product_id and exchange_free_qty &lt;= 0"/>
+                            <field name="exchange_price_unit" readonly="1" optional="show"/>
+                        </list>
+                    </field>
+                </sheet>
+                <footer>
+                    <button name="action_approve"
+                            type="object"
+                            string="Create Return"
+                            invisible="is_exchange"
+                            class="btn-primary luumos_aftership_button"/>
+                    <button name="action_approve"
+                            type="object"
+                            string="Create Exchange"
+                            invisible="not is_exchange"
+                            class="btn-primary luumos_aftership_button"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_luumos_aftership_return_wizard" model="ir.actions.act_window">
+        <field name="name">Create Return</field>
+        <field name="res_model">luumos.aftership.return.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="aftership_connector_by_luumos.luumos_aftership_return_wizard_view_form"/>
+        <field name="target">new</field>
+    </record>
+</odoo>
