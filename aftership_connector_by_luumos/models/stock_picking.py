@@ -96,7 +96,7 @@ class StockPicking(models.Model):
 
     @api.model
     def _luumos_aftership_allowed_outgoing_picking_type_ids(self):
-        raw = (self.env["ir.config_parameter"].sudo().get_param(
+        raw = (self.env["ir.config_parameter"].sudo().get_str(
             "aftership_connector_by_luumos.outgoing_picking_type_ids"
         ) or "").strip()
         return {int(x) for x in raw.split(",") if x.strip().isdigit()}
@@ -289,7 +289,7 @@ class StockPicking(models.Model):
         incoming = done.filtered(lambda p: p.picking_type_code == "incoming")
         outgoing = done.filtered(lambda p: p.picking_type_code == "outgoing")
 
-        auto_returns = self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.auto_sync_returns")
+        auto_returns = self.env["ir.config_parameter"].sudo().get_bool("aftership_connector_by_luumos.auto_sync_returns")
         for picking in incoming:
             if auto_returns or picking.luumos_aftership_return_id:
                 picking._luumos_aftership_receive_return_items()
@@ -327,13 +327,13 @@ class StockPicking(models.Model):
                     and picking._luumos_aftership_needs_unannounced_sync():
                 picking._luumos_aftership_enqueue_unannounced_return_sync()
 
-        auto_deliveries = self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.auto_sync_deliveries")
+        auto_deliveries = self.env["ir.config_parameter"].sudo().get_bool("aftership_connector_by_luumos.auto_sync_deliveries")
         if auto_deliveries:
             outgoing._luumos_aftership_enqueue_delivery_status("shipped")
-        if self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.auto_sync_tracking"):
+        if self.env["ir.config_parameter"].sudo().get_bool("aftership_connector_by_luumos.auto_sync_tracking"):
             outgoing._luumos_aftership_enqueue_tracking()
         for picking in outgoing:
-            if picking.sale_id and self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.auto_sync_orders"):
+            if picking.sale_id and self.env["ir.config_parameter"].sudo().get_bool("aftership_connector_by_luumos.auto_sync_orders"):
                 picking.sale_id.with_context(luumos_aftership_auto_sync=True).action_luumos_aftership_order_sync()
             # The usual finishing order — the return came back
             # first, which released this replacement, and shipping it completes
@@ -383,7 +383,7 @@ class StockPicking(models.Model):
 
     def action_confirm(self):
         res = super().action_confirm()
-        if self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.auto_sync_deliveries"):
+        if self.env["ir.config_parameter"].sudo().get_bool("aftership_connector_by_luumos.auto_sync_deliveries"):
             targets = self._luumos_aftership_delivery_hook_targets(
                 ("confirmed", "waiting", "assigned")
             )
@@ -393,7 +393,7 @@ class StockPicking(models.Model):
 
     def action_assign(self):
         res = super().action_assign()
-        if self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.auto_sync_deliveries"):
+        if self.env["ir.config_parameter"].sudo().get_bool("aftership_connector_by_luumos.auto_sync_deliveries"):
             targets = self._luumos_aftership_delivery_hook_targets(("assigned",))
             if targets:
                 targets._luumos_aftership_enqueue_delivery_status("processing")
@@ -1114,8 +1114,8 @@ class StockPicking(models.Model):
             )
             return
 
-        api_key = (self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.api_key") or "").strip()
-        api_base = (self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.api_base") or "").strip() \
+        api_key = (self.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.api_key") or "").strip()
+        api_base = (self.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.api_base") or "").strip() \
                    or "https://api.aftership.com/tracking/2025-07"
 
         if not api_key:
@@ -1329,8 +1329,8 @@ class StockPicking(models.Model):
         }
 
     def action_luumos_aftership_fetch_status(self):
-        api_key = (self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.api_key") or "").strip()
-        api_base = (self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.api_base") or "").strip() \
+        api_key = (self.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.api_key") or "").strip()
+        api_base = (self.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.api_base") or "").strip() \
                    or "https://api.aftership.com/tracking/2025-07"
 
         if not api_key:

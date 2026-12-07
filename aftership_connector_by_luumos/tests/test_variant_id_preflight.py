@@ -28,7 +28,7 @@ class TestAftershipVariantIdPreflight(TransactionCase):
 
     def setUp(self):
         super().setUp()
-        self.env["ir.config_parameter"].sudo().set_param("aftership_connector_by_luumos.api_key", "k")
+        self.env["ir.config_parameter"].sudo().set_str("aftership_connector_by_luumos.api_key", "k")
         self.instance = self.env["luumos.aftership.connector"].create({
             "name": "Test instance",
             "store_id": "store-1",

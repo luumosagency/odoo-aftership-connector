@@ -237,7 +237,7 @@ class StockPicking(models.Model):
         params = self.env["ir.config_parameter"].sudo()
 
         def _ids(key):
-            raw = (params.get_param(key) or "").strip()
+            raw = (params.get_str(key) or "").strip()
             return [int(x) for x in raw.split(",") if x.strip().isdigit()]
 
         project_ids = _ids("aftership_connector_by_luumos.exception_project_id")

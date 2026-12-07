@@ -17,7 +17,7 @@ class StockQuant(models.Model):
         if not any(field in vals for field in trigger_fields):
             return res
 
-        if not self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.auto_sync_stock"):
+        if not self.env["ir.config_parameter"].sudo().get_bool("aftership_connector_by_luumos.auto_sync_stock"):
             return res
 
         quants = self

@@ -68,7 +68,7 @@ class TestBridgeExchanges(BridgeCase):
     def test_a_shopify_exchange_uses_the_shopify_discount_product(self):
         discount = self.env["product.product"].create({
             "name": "Shopify Discount", "type": "service"})
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_str(
             "shopify_connector_by_luumos.discount_product_id", str(discount.id))
         self.assertEqual(self._order()._luumos_aftership_discount_product(), discount)
 

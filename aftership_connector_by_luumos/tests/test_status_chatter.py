@@ -59,7 +59,7 @@ class TestAftershipStatusChatter(TransactionCase):
         self.assertEqual(len(self._notes(self.order)), 1)
 
     def _set_notify(self, value):
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_str(
             "aftership_connector_by_luumos.returns_notify_customer", value)
 
     def test_return_status_change_is_noted_with_rma(self):

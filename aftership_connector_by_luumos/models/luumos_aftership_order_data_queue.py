@@ -228,7 +228,7 @@ class AftershipOrderDataQueue(models.Model):
             record.luumos_aftership_total_records = len(record.luumos_aftership_queue_line_ids)
 
     def _luumos_aftership_api_headers(self, instance):
-        api_key = (self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.api_key") or "").strip()
+        api_key = (self.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.api_key") or "").strip()
         if not api_key:
             raise UserError(_("Missing AfterShip API key in settings."))
         if not instance.store_id:
@@ -367,7 +367,7 @@ class AftershipOrderDataQueue(models.Model):
         return digits or (name or "")
 
     def _partner_company(self, partner):
-        return (partner.company_name or (partner.parent_id.name if partner.parent_id else "") or "").strip()
+        return (partner.parent_id.name or "").strip()
 
     def _country_alpha3(self, country, label):
         # Log the concrete failure cause before raising so the operator can
@@ -502,7 +502,7 @@ class AftershipOrderDataQueue(models.Model):
         if not state:
             state = country
         payload = {
-            "type": "business" if (partner.company_name or partner.parent_id) else "residential",
+            "type": "business" if partner.parent_id else "residential",
             "street_1": street_1,
             "street_2": street_2,
             "street_3": "",
@@ -584,13 +584,11 @@ class AftershipOrderDataQueue(models.Model):
         Controlled by the `aftership_connector_by_luumos.skip_missing_email`
         config parameter; defaults to True when the parameter was never set.
         """
-        param = self.env["ir.config_parameter"].sudo().get_param(
-            "aftership_connector_by_luumos.skip_missing_email", default="True"
-        )
-        return str(param).strip().lower() not in ("false", "0", "")
+        return self.env["ir.config_parameter"].sudo().get_bool(
+            "aftership_connector_by_luumos.skip_missing_email", True)
 
     def _image_urls(self, template, product=None):
-        base_url = (self.env["ir.config_parameter"].sudo().get_param("web.base.url") or "").rstrip("/")
+        base_url = (self.env["ir.config_parameter"].sudo().get_str("web.base.url") or "").rstrip("/")
         if not base_url:
             return []
         if product and product.image_1024:
@@ -1105,7 +1103,7 @@ class AftershipOrderDataQueueLine(models.Model):
         `auto_sync_deliveries` switch as validation does.
         """
         ICP = self.env["ir.config_parameter"].sudo()
-        if not ICP.get_param("aftership_connector_by_luumos.auto_sync_deliveries"):
+        if not ICP.get_bool("aftership_connector_by_luumos.auto_sync_deliveries"):
             return
         moves = self.env["stock.move"].search([
             ("sale_line_id", "in", so_lines.ids),

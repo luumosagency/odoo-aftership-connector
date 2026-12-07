@@ -23,7 +23,7 @@ class TestAftershipWatchdogTickRace(TransactionCase):
     def setUp(self):
         super().setUp()
         self.Param = self.env['ir.config_parameter'].sudo()
-        self.Param.set_param(AFTERSHIP_WATCHDOG_LAST_TICK_PARAM, OLD_TICK)
+        self.Param.set_str(AFTERSHIP_WATCHDOG_LAST_TICK_PARAM, OLD_TICK)
         self.Connector = self.env['luumos.aftership.connector']
 
     def test_a_lost_race_is_skipped_quietly_and_leaves_the_cursor_usable(self):
@@ -33,7 +33,7 @@ class TestAftershipWatchdogTickRace(TransactionCase):
             self.assertFalse(self.Connector._luumos_aftership_watchdog_tick())
         self.assertFalse([r for r in logs.records if r.levelname == 'ERROR'])
         # The tick stamp rolled back with the savepoint: it was written inside it.
-        self.assertEqual(self.Param.get_param(AFTERSHIP_WATCHDOG_LAST_TICK_PARAM), OLD_TICK)
+        self.assertEqual(self.Param.get_str(AFTERSHIP_WATCHDOG_LAST_TICK_PARAM), OLD_TICK)
         self.env.cr.execute('SELECT 1')
 
     def test_a_normal_tick_stamps_and_runs_the_check(self):
@@ -41,4 +41,4 @@ class TestAftershipWatchdogTickRace(TransactionCase):
                           return_value=None) as check:
             self.assertTrue(self.Connector._luumos_aftership_watchdog_tick())
         check.assert_called_once()
-        self.assertNotEqual(self.Param.get_param(AFTERSHIP_WATCHDOG_LAST_TICK_PARAM), OLD_TICK)
+        self.assertNotEqual(self.Param.get_str(AFTERSHIP_WATCHDOG_LAST_TICK_PARAM), OLD_TICK)

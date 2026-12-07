@@ -49,7 +49,7 @@ class AfterShipWebhookController(http.Controller):
                 })
 
         # Read webhook secret from system parameters
-        secret = (request.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.webhook_secret") or "").strip()
+        secret = (request.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.webhook_secret") or "").strip()
 
         # AfterShip signature header
         sig = headers.get("Aftership-Hmac-Sha256") or headers.get("aftership-hmac-sha256") or ""
@@ -318,7 +318,7 @@ class AfterShipWebhookController(http.Controller):
                 })
 
         secret = (request.env["ir.config_parameter"].sudo()
-                  .get_param("aftership_connector_by_luumos.returns_submitted_webhook_secret") or "").strip()
+                  .get_str("aftership_connector_by_luumos.returns_submitted_webhook_secret") or "").strip()
 
         sig = headers.get("as-signature-hmac-sha256") or headers.get("As-Signature-Hmac-Sha256") or ""
 

@@ -29,7 +29,7 @@ class TestAftershipReturnItemsMismatch(TransactionCase):
 
     def setUp(self):
         super().setUp()
-        self.env["ir.config_parameter"].sudo().set_param("aftership_connector_by_luumos.api_key", "k")
+        self.env["ir.config_parameter"].sudo().set_str("aftership_connector_by_luumos.api_key", "k")
         self.instance = self.env["luumos.aftership.connector"].create({
             "name": "Test instance",
             "store_id": "store-1",
@@ -70,7 +70,7 @@ class TestAftershipReturnItemsMismatch(TransactionCase):
         self.env["stock.move"].create({
             "product_id": self.product.id,
             "product_uom_qty": 1,
-            "product_uom": self.product.uom_id.id,
+            "uom_id": self.product.uom_id.id,
             "picking_id": self.picking.id,
             "location_id": self.env.ref("stock.stock_location_customers").id,
             "location_dest_id": warehouse.lot_stock_id.id,

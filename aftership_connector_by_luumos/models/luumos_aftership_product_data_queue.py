@@ -45,7 +45,7 @@ class AftershipProductDataQueue(models.Model):
             record.luumos_aftership_total_records = len(record.luumos_aftership_queue_line_ids)
 
     def _luumos_aftership_api_headers(self, instance):
-        api_key = (self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.api_key") or "").strip()
+        api_key = (self.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.api_key") or "").strip()
         if not api_key:
             raise UserError(_("Missing AfterShip API key in settings."))
         if not instance.store_id:
@@ -60,7 +60,7 @@ class AftershipProductDataQueue(models.Model):
         return instance._luumos_aftership_commerce_api_base().rstrip("/")
 
     def _luumos_aftership_image_urls(self, template, product=None):
-        base_url = (self.env["ir.config_parameter"].sudo().get_param("web.base.url") or "").rstrip("/")
+        base_url = (self.env["ir.config_parameter"].sudo().get_str("web.base.url") or "").rstrip("/")
         if not base_url:
             return []
         if product and product.image_1024:
@@ -240,7 +240,7 @@ class AftershipProductDataQueueLine(models.Model):
 
     @api.model
     def _luumos_aftership_product_max_retry_attempts(self):
-        raw = self.env["ir.config_parameter"].sudo().get_param(
+        raw = self.env["ir.config_parameter"].sudo().get_str(
             "aftership_connector_by_luumos.product_max_retry_attempts", "5"
         )
         try:

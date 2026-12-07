@@ -53,9 +53,9 @@ class TestAftershipDeliveryCheckpoints(TransactionCase):
 
     def _configure(self, project, users):
         params = self.env["ir.config_parameter"].sudo()
-        params.set_param("aftership_connector_by_luumos.exception_project_id",
+        params.set_str("aftership_connector_by_luumos.exception_project_id",
                          str(project.id) if project else "")
-        params.set_param("aftership_connector_by_luumos.exception_user_ids",
+        params.set_str("aftership_connector_by_luumos.exception_user_ids",
                          ",".join(str(uid) for uid in users.ids))
 
     def _iso(self, hours_ago):

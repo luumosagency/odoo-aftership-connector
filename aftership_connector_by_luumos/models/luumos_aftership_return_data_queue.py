@@ -126,7 +126,7 @@ class AftershipReturnDataQueueLine(models.Model):
 
     @api.model
     def _luumos_aftership_return_max_retry_attempts(self):
-        raw = self.env["ir.config_parameter"].sudo().get_param(
+        raw = self.env["ir.config_parameter"].sudo().get_str(
             "aftership_connector_by_luumos.return_max_retry_attempts", "5"
         )
         try:

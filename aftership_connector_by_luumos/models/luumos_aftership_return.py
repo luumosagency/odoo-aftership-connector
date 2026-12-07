@@ -416,12 +416,12 @@ class StockPicking(models.Model):
     @api.model
     def _luumos_aftership_returns_api_base(self):
         params = self.env["ir.config_parameter"].sudo()
-        base = (params.get_param("aftership_connector_by_luumos.returns_api_base") or "").strip()
+        base = (params.get_str("aftership_connector_by_luumos.returns_api_base") or "").strip()
         return base or "https://api.aftership.com/returns/2026-01"
 
     @api.model
     def _luumos_aftership_returns_headers(self):
-        api_key = (self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.api_key") or "").strip()
+        api_key = (self.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.api_key") or "").strip()
         if not api_key:
             raise UserError(_("Missing AfterShip API key in settings."))
         return {"as-api-key": api_key, "Content-Type": "application/json"}
@@ -763,9 +763,8 @@ class StockPicking(models.Model):
             # as a retryable luumos.aftership.return.data.queue line instead of a
             # webhook 500. The queue processor's approve branch also runs
             # action_assign afterwards, mirroring the manual Approve button.
-            auto_approve = (self.env["ir.config_parameter"].sudo().get_param(
-                "aftership_connector_by_luumos.returns_auto_approve", "False"
-            ) or "").strip().lower() in ("true", "1", "yes", "on")
+            auto_approve = self.env["ir.config_parameter"].sudo().get_bool(
+                "aftership_connector_by_luumos.returns_auto_approve")
             if auto_approve:
                 try:
                     picking.sudo()._luumos_aftership_enqueue_return_action("approve")
@@ -1034,10 +1033,8 @@ class StockPicking(models.Model):
         not double-message the customer when notifications come from another
         system. Admin can opt back in via Settings → AfterShip → AfterShip Returns.
         """
-        raw = (self.env["ir.config_parameter"].sudo().get_param(
-            "aftership_connector_by_luumos.returns_notify_customer", "False"
-        ) or "").strip().lower()
-        return raw in ("true", "1", "yes", "on")
+        return self.env["ir.config_parameter"].sudo().get_bool(
+            "aftership_connector_by_luumos.returns_notify_customer")
 
     @api.model
     def _luumos_aftership_country_id_from_code(self, code):
@@ -1396,10 +1393,8 @@ class StockPicking(models.Model):
 
     def _luumos_aftership_returns_auto_approve(self):
         """Read the admin toggle for auto-approving submitted returns."""
-        raw = (self.env["ir.config_parameter"].sudo().get_param(
-            "aftership_connector_by_luumos.returns_auto_approve", "False"
-        ) or "").strip().lower()
-        return raw in ("true", "1", "yes", "on")
+        return self.env["ir.config_parameter"].sudo().get_bool(
+            "aftership_connector_by_luumos.returns_auto_approve")
 
     def _luumos_aftership_log_return_event(self, message, level="info"):
         """Record a return-sync decision on both the AfterShip log and chatter.

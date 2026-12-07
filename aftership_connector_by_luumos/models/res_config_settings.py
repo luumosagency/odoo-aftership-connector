@@ -189,15 +189,15 @@ class ResConfigSettings(models.TransientModel):
         exception_users_param = ",".join(
             str(uid) for uid in self.luumos_aftership_exception_user_ids.ids
         ) if self.luumos_aftership_exception_user_ids else ""
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_str(
             "aftership_connector_by_luumos.exception_user_ids",
             exception_users_param)
         users_param = ",".join(str(uid) for uid in self.luumos_aftership_alert_user_ids.ids) if self.luumos_aftership_alert_user_ids else ""
-        self.env["ir.config_parameter"].sudo().set_param("aftership_connector_by_luumos.alert_user_ids", users_param)
+        self.env["ir.config_parameter"].sudo().set_str("aftership_connector_by_luumos.alert_user_ids", users_param)
         discuss_param = ",".join(str(uid) for uid in self.luumos_aftership_discuss_alert_user_ids.ids) if self.luumos_aftership_discuss_alert_user_ids else ""
-        self.env["ir.config_parameter"].sudo().set_param("aftership_connector_by_luumos.discuss_alert_user_ids", discuss_param)
+        self.env["ir.config_parameter"].sudo().set_str("aftership_connector_by_luumos.discuss_alert_user_ids", discuss_param)
         picking_types_param = ",".join(str(pid) for pid in self.luumos_aftership_outgoing_picking_type_ids.ids) if self.luumos_aftership_outgoing_picking_type_ids else ""
-        self.env["ir.config_parameter"].sudo().set_param("aftership_connector_by_luumos.outgoing_picking_type_ids", picking_types_param)
+        self.env["ir.config_parameter"].sudo().set_str("aftership_connector_by_luumos.outgoing_picking_type_ids", picking_types_param)
         if self.luumos_aftership_discuss_alert_user_ids:
             self._luumos_aftership_sync_discuss_channel_members(self.luumos_aftership_discuss_alert_user_ids)
         return res
@@ -217,7 +217,7 @@ class ResConfigSettings(models.TransientModel):
 
     @property
     def luumos_aftership_alert_users_param(self):
-        return (self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.alert_user_ids") or "").strip()
+        return (self.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.alert_user_ids") or "").strip()
 
     @property
     def luumos_aftership_alert_users_ids_list(self):
@@ -226,7 +226,7 @@ class ResConfigSettings(models.TransientModel):
 
     @property
     def luumos_aftership_discuss_alert_users_param(self):
-        return (self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.discuss_alert_user_ids") or "").strip()
+        return (self.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.discuss_alert_user_ids") or "").strip()
 
     @property
     def luumos_aftership_discuss_alert_users_ids_list(self):
@@ -235,12 +235,12 @@ class ResConfigSettings(models.TransientModel):
 
     @property
     def luumos_aftership_outgoing_picking_type_ids_list(self):
-        param_val = (self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.outgoing_picking_type_ids") or "").strip()
+        param_val = (self.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.outgoing_picking_type_ids") or "").strip()
         return [int(x) for x in param_val.split(",") if x.strip().isdigit()]
 
     @property
     def luumos_aftership_exception_users_ids_list(self):
-        param_val = (self.env["ir.config_parameter"].sudo().get_param(
+        param_val = (self.env["ir.config_parameter"].sudo().get_str(
             "aftership_connector_by_luumos.exception_user_ids") or "").strip()
         return [int(x) for x in param_val.split(",") if x.strip().isdigit()]
 

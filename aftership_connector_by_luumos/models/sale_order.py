@@ -54,7 +54,7 @@ class SaleOrder(models.Model):
 
     def action_confirm(self):
         res = super().action_confirm()
-        if self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.auto_sync_orders"):
+        if self.env["ir.config_parameter"].sudo().get_bool("aftership_connector_by_luumos.auto_sync_orders"):
             self.with_context(luumos_aftership_auto_sync=True).action_luumos_aftership_order_sync()
         return res
 

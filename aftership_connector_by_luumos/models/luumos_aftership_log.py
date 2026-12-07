@@ -83,7 +83,7 @@ class AftershipLog(models.Model):
             return
 
         params = self.env["ir.config_parameter"].sudo()
-        user_ids_param = (params.get_param("aftership_connector_by_luumos.alert_user_ids") or "").strip()
+        user_ids_param = (params.get_str("aftership_connector_by_luumos.alert_user_ids") or "").strip()
         if not user_ids_param:
             return
 
@@ -133,7 +133,7 @@ class AftershipLog(models.Model):
             return
 
         params = self.env["ir.config_parameter"].sudo()
-        user_ids_param = (params.get_param("aftership_connector_by_luumos.discuss_alert_user_ids") or "").strip()
+        user_ids_param = (params.get_str("aftership_connector_by_luumos.discuss_alert_user_ids") or "").strip()
         if not user_ids_param:
             return
 

@@ -1,6 +1,6 @@
 {
     "name": "AfterShip Connector",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Inventory/Delivery",
     "summary": "AfterShip tracking, delivery checkpoints and AfterShip Returns for Odoo",
     "author": "Luumos Agency by Franco Steiner",
@@ -9,7 +9,7 @@
     "depends": ["base", "mail", "account", "sale_stock", "stock_delivery", "project"],
 
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "data/res_partner_data.xml",
         "data/project_tag_data.xml",
         "data/luumos_aftership_mail_template.xml",

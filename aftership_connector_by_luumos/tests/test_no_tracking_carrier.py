@@ -17,7 +17,7 @@ class TestAftershipNoTrackingCarrier(TransactionCase):
 
     def setUp(self):
         super().setUp()
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_str(
             "aftership_connector_by_luumos.outgoing_picking_type_ids", ""
         )
         self.warehouse = self.env["stock.warehouse"].search(
@@ -88,7 +88,7 @@ class TestAftershipNoTrackingCarrier(TransactionCase):
 
     def test_excluded_operation_type_closes_done_with_reason(self):
         other_type = self.warehouse.out_type_id.copy({"name": "Other Out"})
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_str(
             "aftership_connector_by_luumos.outgoing_picking_type_ids",
             str(self.warehouse.out_type_id.id),
         )

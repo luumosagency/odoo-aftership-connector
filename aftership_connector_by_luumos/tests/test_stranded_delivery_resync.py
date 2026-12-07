@@ -30,8 +30,8 @@ class TestAftershipStrandedDeliveryResync(TransactionCase):
     def setUp(self):
         super().setUp()
         ICP = self.env["ir.config_parameter"].sudo()
-        ICP.set_param("aftership_connector_by_luumos.api_key", "k")
-        ICP.set_param("aftership_connector_by_luumos.auto_sync_deliveries", "True")
+        ICP.set_str("aftership_connector_by_luumos.api_key", "k")
+        ICP.set_str("aftership_connector_by_luumos.auto_sync_deliveries", "True")
         # Only the connector created here may match the enqueue's instance
         # lookup, so the test does not depend on the DB's own configuration.
         self.env["luumos.aftership.connector"].search([]).write({"store_id": False})
@@ -77,7 +77,7 @@ class TestAftershipStrandedDeliveryResync(TransactionCase):
         self.env["stock.move"].create({
             "product_id": product.id,
             "product_uom_qty": 1,
-            "product_uom": product.uom_id.id,
+            "uom_id": product.uom_id.id,
             "picking_id": self.picking.id,
             "location_id": src.id,
             "location_dest_id": dest.id,
@@ -147,7 +147,7 @@ class TestAftershipStrandedDeliveryResync(TransactionCase):
         self.assertFalse(self._delivery_lines())
 
     def test_auto_sync_deliveries_off_is_honoured(self):
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_str(
             "aftership_connector_by_luumos.auto_sync_deliveries", False)
         self._run()
 

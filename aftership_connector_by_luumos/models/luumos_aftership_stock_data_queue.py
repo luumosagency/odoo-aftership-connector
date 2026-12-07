@@ -46,7 +46,7 @@ class AftershipStockDataQueue(models.Model):
             record.luumos_aftership_total_records = len(record.luumos_aftership_queue_line_ids)
 
     def _luumos_aftership_api_headers(self, instance):
-        api_key = (self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.api_key") or "").strip()
+        api_key = (self.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.api_key") or "").strip()
         if not api_key:
             raise UserError(_("Missing AfterShip API key in settings."))
         if not instance.store_id:

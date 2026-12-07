@@ -57,7 +57,7 @@ class TestAftershipDeliveryRecheckSlice(TransactionCase):
         self.env["stock.move"].create({
             "product_id": product.id,
             "product_uom_qty": 1,
-            "product_uom": product.uom_id.id,
+            "uom_id": product.uom_id.id,
             "picking_id": self.picking.id,
             "location_id": src.id,
             "location_dest_id": dest.id,

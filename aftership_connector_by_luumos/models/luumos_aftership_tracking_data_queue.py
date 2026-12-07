@@ -191,8 +191,8 @@ class AftershipTrackingDataQueueLine(models.Model):
             line._log_failure(msg)
             return
 
-        api_key = (self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.api_key") or "").strip()
-        api_base = (self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.api_base") or "").strip() \
+        api_key = (self.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.api_key") or "").strip()
+        api_base = (self.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.api_base") or "").strip() \
                    or "https://api.aftership.com/tracking/2025-07"
 
         if not api_key:

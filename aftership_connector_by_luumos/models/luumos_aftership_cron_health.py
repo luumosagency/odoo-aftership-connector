@@ -23,7 +23,7 @@ import json
 import logging
 
 from odoo import _, api, fields, models
-from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
+from odoo.sql_db import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 
 _logger = logging.getLogger(__name__)
 
@@ -81,7 +81,7 @@ _INTERVAL_SECONDS = {
 
 def _int_param(env, key, default):
     """Read an int `ir.config_parameter`, falling back loudly, never raising."""
-    raw = env["ir.config_parameter"].sudo().get_param(key, default)
+    raw = env["ir.config_parameter"].sudo().get_str(key, default)
     try:
         return int(str(raw).strip())
     except (TypeError, ValueError):
@@ -145,7 +145,7 @@ class AftershipConnector(models.Model):
         """
         params = self.env["ir.config_parameter"].sudo()
         try:
-            alerted = json.loads(params.get_param(AFTERSHIP_WATCHDOG_STATE_PARAM) or "{}")
+            alerted = json.loads(params.get_str(AFTERSHIP_WATCHDOG_STATE_PARAM) or "{}")
         except ValueError:
             alerted = {}
         if not isinstance(alerted, dict):
@@ -271,7 +271,7 @@ class AftershipConnector(models.Model):
                 },
             })
 
-        params.set_param(AFTERSHIP_WATCHDOG_STATE_PARAM, json.dumps(still_alerted))
+        params.set_str(AFTERSHIP_WATCHDOG_STATE_PARAM, json.dumps(still_alerted))
         return True
 
     @api.model
@@ -288,7 +288,7 @@ class AftershipConnector(models.Model):
         """
         params = self.env["ir.config_parameter"].sudo()
         now = fields.Datetime.now()
-        last_tick = params.get_param(AFTERSHIP_WATCHDOG_LAST_TICK_PARAM)
+        last_tick = params.get_str(AFTERSHIP_WATCHDOG_LAST_TICK_PARAM)
         if last_tick:
             try:
                 elapsed = (now - fields.Datetime.to_datetime(last_tick)).total_seconds()
@@ -307,7 +307,7 @@ class AftershipConnector(models.Model):
             # that one parameter, and two crons writing it together would abort
             # the loser's whole transaction.
             with self.env.cr.savepoint():
-                params.set_param(
+                params.set_str(
                     AFTERSHIP_WATCHDOG_LAST_TICK_PARAM, fields.Datetime.to_string(now))
                 self._luumos_aftership_check_queue_cron_health()
         except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:

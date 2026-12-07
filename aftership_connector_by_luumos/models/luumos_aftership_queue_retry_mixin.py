@@ -76,7 +76,7 @@ class AftershipQueueRetryMixin(models.AbstractModel):
     @api.model
     def _luumos_aftership_max_retry_attempts(self):
         """Attempt budget, `aftership_connector_by_luumos.queue_max_retry_attempts`."""
-        raw = self.env["ir.config_parameter"].sudo().get_param(
+        raw = self.env["ir.config_parameter"].sudo().get_str(
             "aftership_connector_by_luumos.queue_max_retry_attempts", "5"
         )
         try:

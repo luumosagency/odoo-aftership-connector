@@ -4,7 +4,6 @@ from datetime import datetime, timedelta
 
 from odoo import api, models, fields, _
 from odoo.exceptions import UserError
-from odoo.tools import str2bool
 
 _logger = logging.getLogger(__name__)
 
@@ -23,7 +22,7 @@ class AftershipConnector(models.Model):
         nothing on a database that is not neutralized (production).
         """
         params = self.env["ir.config_parameter"].sudo()
-        if not str2bool(params.get_param("database.is_neutralized") or "false"):
+        if not params.get_bool("database.is_neutralized"):
             return
         cron_ids = self.env["ir.model.data"].sudo().search([
             ("model", "=", "ir.cron"), ("module", "=", "aftership_connector_by_luumos"),
@@ -178,11 +177,11 @@ class AftershipConnector(models.Model):
 
     def _luumos_aftership_commerce_api_base(self):
         params = self.env["ir.config_parameter"].sudo()
-        base = (params.get_param("aftership_connector_by_luumos.commerce_api_base") or "").strip()
+        base = (params.get_str("aftership_connector_by_luumos.commerce_api_base") or "").strip()
         if base:
             return base
 
-        tracking_base = (params.get_param("aftership_connector_by_luumos.api_base") or "").strip()
+        tracking_base = (params.get_str("aftership_connector_by_luumos.api_base") or "").strip()
         if tracking_base:
             if "/commerce/" in tracking_base:
                 return tracking_base
@@ -204,7 +203,7 @@ class AftershipConnector(models.Model):
         if not currency or not currency.name:
             raise UserError(_("Please select a pricelist with a currency."))
 
-        api_key = (self.env["ir.config_parameter"].sudo().get_param("aftership_connector_by_luumos.api_key") or "").strip()
+        api_key = (self.env["ir.config_parameter"].sudo().get_str("aftership_connector_by_luumos.api_key") or "").strip()
         if not api_key:
             raise UserError(_("Missing AfterShip API key in settings."))
 
@@ -250,7 +249,7 @@ class AftershipConnector(models.Model):
         """Scheduled action: delete done queues and logs older than configured days."""
         def delete_old_records(model_name, days_param, log_prefix, state_filter=True, limit=100):
             try:
-                days = int(self.env["ir.config_parameter"].sudo().get_param(days_param, default="0") or 0)
+                days = int(self.env["ir.config_parameter"].sudo().get_str(days_param, default="0") or 0)
                 if not days:
                     return
                 domain = [("create_date", "<", datetime.now() - timedelta(days=days))]
@@ -264,13 +263,13 @@ class AftershipConnector(models.Model):
 
         params = self.env["ir.config_parameter"].sudo()
 
-        if params.get_param("aftership_connector_by_luumos.is_queue_delete"):
+        if params.get_bool("aftership_connector_by_luumos.is_queue_delete"):
             delete_old_records("luumos.aftership.product.data.queue", "aftership_connector_by_luumos.product_queue_dlt", "product queues")
             delete_old_records("luumos.aftership.stock.data.queue", "aftership_connector_by_luumos.stock_queue_dlt", "stock queues")
             delete_old_records("luumos.aftership.order.data.queue", "aftership_connector_by_luumos.order_queue_dlt", "order queues")
             delete_old_records("luumos.aftership.delivery.data.queue", "aftership_connector_by_luumos.delivery_queue_dlt", "delivery queues")
             delete_old_records("luumos.aftership.return.data.queue", "aftership_connector_by_luumos.return_queue_dlt", "return queues")
 
-        if params.get_param("aftership_connector_by_luumos.is_logs_delete"):
+        if params.get_bool("aftership_connector_by_luumos.is_logs_delete"):
             delete_old_records("luumos.aftership.log", "aftership_connector_by_luumos.logs_dlt", "logs", state_filter=False, limit=200)
             delete_old_records("luumos.aftership.execution.log", "aftership_connector_by_luumos.execution_log_dlt", "execution log", state_filter=False, limit=500)
