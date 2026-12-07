@@ -113,7 +113,7 @@
         <field name="inherit_id" ref="stock.vpicktree"/>
         <field name="arch" type="xml">
 
-            <!-- Odoo 18 uses <list>, not <tree> -->
+            <!-- Odoo uses <list>, not <tree>, since 18.0 -->
             <xpath expr="//list//field[@name='state']" position="after">
                 <field name="picking_type_code" column_invisible="1"/>
                 <field name="luumos_aftership_status_badge_key"

@@ -244,9 +244,8 @@ class AftershipReturnWizard(models.TransientModel):
         new_lines.write({"luumos_aftership_return_picking_id": new_picking.id})
 
         # Procurement auto-creates the return picking with origin inherited
-        # from the source picking name on warehouse setups where the
-        # procurement group does not prefix returns. Match the convention
-        # used by the webhook path: origin = "Return of <sale_order.name>".
+        # from the source picking name on some warehouse setups. Match the
+        # convention used by the webhook path: origin = "Return of <sale_order.name>".
         new_picking.origin = f"Return of {order.name}"
 
         # Store reason map on picking so the API call can use it

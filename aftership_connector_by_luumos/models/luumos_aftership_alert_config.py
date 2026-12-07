@@ -15,9 +15,9 @@ class AftershipAlertConfig(models.Model):
     send_email = fields.Boolean(string='Send Email', default=True)
     send_discuss = fields.Boolean(string='Send Discuss', default=True)
 
-    _sql_constraints = [
-        ('luumos_aftership_alert_config_code_unique', 'unique(code)', 'Each alert code must be unique.'),
-    ]
+    _luumos_aftership_alert_config_code_unique = models.Constraint(
+        'unique(code)', 'Each alert code must be unique.',
+    )
 
     @api.model
     def is_enabled(self, code, channel):

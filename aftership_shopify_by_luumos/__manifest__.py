@@ -1,6 +1,6 @@
 {
     "name": "AfterShip Connector: Shopify Bridge",
-    "version": "18.0.1.0.0",
+    "version": "19.0.1.0.0",
     "category": "Inventory/Delivery",
     "summary": "Connects AfterShip Returns to Shopify Connector by Luumos: "
                "returns, refunds and exchanges in step with Shopify",

@@ -52,11 +52,12 @@ class TestAftershipReturnFeeTax(TransactionCase):
         })
 
     def _position(self, name, dest_taxes):
+        # Odoo 19: a destination tax names the taxes it replaces.
+        for dest in dest_taxes:
+            dest.original_tax_ids = [(4, self.tax_source.id)]
         return self.env['account.fiscal.position'].create({
             'name': name,
-            'tax_ids': [(0, 0, {
-                'tax_src_id': self.tax_source.id, 'tax_dest_id': dest.id,
-            }) for dest in dest_taxes],
+            'tax_ids': [(6, 0, [dest.id for dest in dest_taxes])],
         })
 
     def _fee_taxes(self, order):
@@ -93,6 +94,6 @@ class TestAftershipReturnFeeTax(TransactionCase):
             'product_id': self.fee_product.id,
             'product_uom_qty': 1,
             'price_unit': 8.95,
-            'tax_id': [(6, 0, self._fee_taxes(order).ids)],
+            'tax_ids': [(6, 0, self._fee_taxes(order).ids)],
         })
         self.assertAlmostEqual(line.price_total, 8.95, places=2)

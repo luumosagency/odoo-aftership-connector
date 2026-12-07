@@ -18,15 +18,13 @@ def luumos_aftership_isolated_env(env):
     For writes that must survive whatever happens to the caller's
     transaction: the record of an HTTP call that already went out, an alert
     about a failure that is about to be rolled back. A crash inside the block
-    rolls back only the block. Under HttpCase test mode the registry hands out
-    a test cursor here, so tests stay inside their own transaction.
+    rolls back only the block.
     """
     with env.registry.cursor() as cr:
-        if not env.registry.in_test_mode():
-            # The caller is blocked until this block returns, so a wait on a
-            # row the caller itself holds would never end — PostgreSQL cannot
-            # see a deadlock that runs through Python. Give up instead.
-            cr.execute("SET LOCAL lock_timeout = '5s'")
+        # The caller is blocked until this block returns, so a wait on a row
+        # the caller itself holds would never end — PostgreSQL cannot see a
+        # deadlock that runs through Python. Give up instead.
+        cr.execute("SET LOCAL lock_timeout = '5s'")
         yield api.Environment(cr, env.uid, env.context)
 
 

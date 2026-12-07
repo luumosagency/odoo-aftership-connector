@@ -25,7 +25,7 @@
                 <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
                 <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
                 <filter name="state_failed" string="Failed" domain="[('state', '=', 'failed')]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
                 </group>
             </search>

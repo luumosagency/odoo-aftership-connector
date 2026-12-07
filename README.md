@@ -1,6 +1,6 @@
 # AfterShip Connector for Odoo, by Luumos
 
-An open-source connector between **Odoo 18** and **AfterShip**: shipment
+An open-source connector between **Odoo 19** and **AfterShip**: shipment
 tracking, delivery checkpoints, and AfterShip Returns turned into Odoo return
 pickings, credit notes and exchanges.
 
@@ -45,7 +45,7 @@ or need it adapted to your business? See [Work with Luumos](#work-with-luumos).
 
 ## Requirements
 
-- Odoo 18.0 (Community or Enterprise) with Sales, Inventory, Invoicing and
+- Odoo 19.0 (Community or Enterprise) with Sales, Inventory, Invoicing and
   Project
 - Python package `pycountry`
 - An AfterShip account with Tracking, and AfterShip Returns for the return

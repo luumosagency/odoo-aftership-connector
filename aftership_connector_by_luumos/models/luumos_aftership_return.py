@@ -741,7 +741,7 @@ class StockPicking(models.Model):
                         "sequence": max_seq,
                         # Never leave the tax to the default compute; see
                         # `_luumos_aftership_return_fee_taxes`.
-                        "tax_id": [(6, 0, picking._luumos_aftership_return_fee_taxes(
+                        "tax_ids": [(6, 0, picking._luumos_aftership_return_fee_taxes(
                             order, fee_product).ids)],
                     })
                 else:

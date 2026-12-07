@@ -514,7 +514,7 @@ class AftershipOrderDataQueue(models.Model):
             "first_name": first_name,
             "last_name": last_name,
             "email": partner.email or "",
-            "phone": partner.phone or partner.mobile or "",
+            "phone": partner.phone or "",
         }
         return payload
 
@@ -529,7 +529,7 @@ class AftershipOrderDataQueue(models.Model):
         first_name, last_name = self._split_name(partner.name)
         email_value = (email or partner.email or "").strip()
         emails = [email_value] if email_value else []
-        phones = [partner.phone or partner.mobile] if (partner.phone or partner.mobile) else []
+        phones = [partner.phone] if partner.phone else []
         return {
             "id": str(partner.id),
             "first_name": first_name,

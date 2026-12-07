@@ -473,7 +473,7 @@ class StockPicking(models.Model):
     def _luumos_aftership_fulfillment_line_items(self, use_done=False):
         self.ensure_one()
         items = {}
-        moves = self.move_ids_without_package.filtered(
+        moves = self.move_ids.filtered(
             lambda m: m.sale_line_id and m.product_uom_qty > 0
         )
         for move in moves:
@@ -515,7 +515,7 @@ class StockPicking(models.Model):
         """
         self.ensure_one()
         sale = self.sale_id
-        unstamped = self.move_ids_without_package.filtered(
+        unstamped = self.move_ids.filtered(
             lambda m: m.sale_line_id
             and m.product_uom_qty > 0
             and not m.sale_line_id.luumos_aftership_order_item_id
@@ -970,9 +970,9 @@ class StockPicking(models.Model):
         if not email and main:
             email = (main.email or "").strip()
 
-        phone = (ship.phone or ship.mobile or "").strip()
+        phone = (ship.phone or "").strip()
         if not phone and main:
-            phone = (main.phone or main.mobile or "").strip()
+            phone = (main.phone or "").strip()
 
         return (email or None, phone or None)
     

@@ -1,6 +1,6 @@
 {
     "name": "AfterShip Connector",
-    "version": "18.0.1.0.0",
+    "version": "19.0.1.0.0",
     "category": "Inventory/Delivery",
     "summary": "AfterShip tracking, delivery checkpoints and AfterShip Returns for Odoo",
     "author": "Luumos Agency by Franco Steiner",

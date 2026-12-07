@@ -59,7 +59,7 @@
 
     <!-- Bind the custom list view via `view_id` (Many2one) instead of the
          legacy `<field name="views" eval="[...]">` pseudo-field, which is a
-         no-op in Odoo 18 — Odoo silently ignores the whole eval block, writes
+         no-op since Odoo 18 — Odoo silently ignores the whole eval block, writes
          nothing to ir.actions.act_window.view, and falls back to the default
          primary stock.picking list. No form view binding needed here: the
          Approve button on the form comes from `luumos_aftership_return_picking_form_view`

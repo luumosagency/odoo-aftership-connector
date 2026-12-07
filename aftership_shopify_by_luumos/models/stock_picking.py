@@ -2,7 +2,7 @@
 import logging
 
 from odoo import api, models
-from odoo.osv import expression
+from odoo.fields import Domain
 
 _logger = logging.getLogger(__name__)
 
@@ -47,7 +47,7 @@ class StockPicking(models.Model):
         """The replacement delivery of an AfterShip exchange is an exchange."""
         kinds = super()._luumos_shopify_delivery_kind_domains()
         marker = [("luumos_aftership_exchange_for_return_id", "!=", False)]
-        kinds["exchange"] = (expression.OR([kinds["exchange"], marker])
+        kinds["exchange"] = (Domain.OR([kinds["exchange"], marker])
                              if kinds.get("exchange") else marker)
         return kinds
 

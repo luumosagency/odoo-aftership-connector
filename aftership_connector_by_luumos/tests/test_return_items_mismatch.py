@@ -68,7 +68,6 @@ class TestAftershipReturnItemsMismatch(TransactionCase):
             "origin": "Return of %s" % self.order.name,
         })
         self.env["stock.move"].create({
-            "name": self.product.name,
             "product_id": self.product.id,
             "product_uom_qty": 1,
             "product_uom": self.product.uom_id.id,

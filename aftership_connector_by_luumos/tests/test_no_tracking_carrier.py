@@ -129,10 +129,7 @@ class TestAftershipNoTrackingCarrier(TransactionCase):
             "client_order_ref": "COUNTER" if is_counter_sale else False,
         })
         picking = self._picking(carrier)
-        picking.group_id = self.env["procurement.group"].create({
-            "name": sale.name,
-            "sale_id": sale.id,
-        })
+        picking.sale_id = sale
         self.assertEqual(picking.sale_id, sale)
         return picking
 

@@ -72,7 +72,6 @@ class TestAftershipFulfillmentItemHeal(TransactionCase):
             "origin": self.order.name,
         })
         self.env["stock.move"].create({
-            "name": self.product.name,
             "product_id": self.product.id,
             "product_uom_qty": 1,
             "product_uom": self.product.uom_id.id,
@@ -195,7 +194,6 @@ class TestAftershipFulfillmentItemHeal(TransactionCase):
         sibling.luumos_aftership_order_item_id = str(sibling.id)
         warehouse = self.picking.picking_type_id.warehouse_id
         self.env["stock.move"].create({
-            "name": self.product.name,
             "product_id": self.product.id,
             "product_uom_qty": 1,
             "product_uom": self.product.uom_id.id,
