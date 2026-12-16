@@ -1,7 +1,7 @@
 # AfterShip Connector for Odoo, by Luumos
 
-An open-source connector between **Odoo 18** and **AfterShip**: shipment
-tracking, delivery checkpoints, and AfterShip Returns turned into Odoo return
+An open-source connector between **Odoo 18, 19 and 20** and **AfterShip**:
+shipment tracking, delivery checkpoints, and AfterShip Returns turned into Odoo return
 pickings, credit notes and exchanges.
 
 <p><picture>
@@ -15,6 +15,19 @@ or need it adapted to your business? See [Work with Luumos](#work-with-luumos).
 > **Status: pre-release.** The code is being prepared for its first tagged
 > release. Until that tag exists, expect breaking changes and do not install it
 > on a production database.
+
+## Versions
+
+The connector is available for Odoo 18, 19 and 20, with the same features.
+Each Odoo version has its own branch. You are on the branch for **Odoo 18**.
+
+| Odoo | Branch | Python | PostgreSQL |
+|------|--------|--------|------------|
+| 18.0 | [`18.0`](https://github.com/luumosagency/odoo-aftership-connector/tree/18.0) | 3.10 to 3.14 | 12 or newer |
+| 19.0 | [`19.0`](https://github.com/luumosagency/odoo-aftership-connector/tree/19.0) | 3.10 to 3.14 | 13 or newer |
+| 20.0 | [`20.0`](https://github.com/luumosagency/odoo-aftership-connector/tree/20.0) | 3.12 to 3.14 | 16 or newer |
+
+Python and PostgreSQL versions are those Odoo itself requires.
 
 ## What it does
 
@@ -68,10 +81,14 @@ Then, in Odoo:
 
 1. **AfterShip > Configuration > Settings:** enter your AfterShip API key and
    the webhook secrets.
-2. **AfterShip > Configuration > Instances:** create an instance with your
-   AfterShip store ID, then set up return rules, return reasons, the return
-   fee product and the exchange options.
-3. In AfterShip, point the tracking webhook to
+2. **AfterShip > Configuration > Instances:** create an instance, choose its
+   pricelist and press **Create Store**. Odoo creates the store in AfterShip
+   and fills in its store ID. Then set up return rules, return reasons, the
+   return fee product and the exchange options.
+3. Back in the settings, switch on what should run by itself: **Auto Sync
+   Tracking**, **Orders**, **Deliveries**, **Stock** and **Returns**. All of
+   them are off after installation.
+4. In AfterShip, point the tracking webhook to
    `https://<your-odoo>/luumos_aftership/webhook` and the returns webhook to
    `https://<your-odoo>/luumos_aftership/webhook/returns`.
 
