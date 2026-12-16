@@ -4,10 +4,10 @@ An open-source connector between **Odoo 18** and **AfterShip**: shipment
 tracking, delivery checkpoints, and AfterShip Returns turned into Odoo return
 pickings, credit notes and exchanges.
 
-<picture>
+<p><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.png">
   <img src="docs/banner-light.png" alt="AfterShip, connected to Odoo by Luumos" width="100%">
-</picture>
+</picture></p>
 
 Switching from another AfterShip integration while your shop keeps shipping,
 or need it adapted to your business? See [Work with Luumos](#work-with-luumos).
